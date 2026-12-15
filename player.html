@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0e1015">
+<title>Night Service · English ↔ Japanese · ElevenLabs Dubbing v2.5</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#f4f3ee;--mute:#abb2bf;--line:#30333c;--a:#ffda75;--bg:#0e1015}
+body{margin:0;color:var(--ink);background:var(--bg);font:16px/1.55 system-ui,sans-serif;min-height:100vh}
+body.song{--a:#ff998b}
+main{width:min(1080px,90%);margin:auto}
+header,nav,.row,.trans,.controls,footer,.versions,.pick{display:flex;align-items:center}
+header,footer,.trans,.row{justify-content:space-between}
+header{height:88px;border-bottom:1px solid var(--line)}
+.brand{font-size:21px;letter-spacing:-.8px;font-weight:700;display:flex;align-items:center;gap:12px}
+.logo{color:var(--a);width:34px}
+.small,.time,kbd,.cap{font:12px/1.5 ui-monospace,Consolas,monospace;letter-spacing:1.35px;color:var(--mute);text-transform:uppercase}
+button,a{font:inherit;color:inherit;cursor:pointer;text-decoration:none}
+button{padding:0;border:0;background:none}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--a);outline-offset:4px}
+nav{gap:32px;margin:26px 0 28px}
+.pick{gap:10px;position:relative;padding:6px 0 10px;color:var(--mute);font-weight:600;font-size:16px}
+.pick[aria-pressed=true],.pick:hover{color:var(--ink)}
+.pick[aria-pressed=true]:after{content:"";position:absolute;height:2px;bottom:0;left:0;right:0;background:var(--a)}
+.pick[aria-pressed=true] span,.cap,.time b{color:var(--a)}
+.deck{display:grid;grid-template-columns:38% 1fr;gap:5.3%;align-items:center}
+.cover{width:100%;display:block;aspect-ratio:1;border-radius:9px;box-shadow:0 14px 45px #0003}
+h1,h2,p{margin:0}
+h1{font:normal clamp(40px,5.5vw,72px)/1.06 Georgia,serif;letter-spacing:-.042em;margin:9px 0 13px}
+#note{color:var(--mute);font-size:15px;line-height:1.55;max-width:510px}
+.versions{gap:10px;margin:25px 0 18px}
+.mode{flex:1;text-align:left;background:#191c23;border:1px solid var(--line);padding:12px 17px;border-radius:8px;display:flex;align-items:center;gap:12px;font-weight:600}
+.mode[aria-pressed=true]{border-color:var(--a);color:var(--a);background:color-mix(in srgb,var(--a) 8%,var(--bg))}
+.mode span{margin-left:auto;font-size:11px}
+.mode b{border:1px solid currentColor;border-radius:4px;line-height:21px;text-align:center;width:23px;font:13px/21px monospace}
+.timeline{position:relative;height:60px}
+canvas,input{position:absolute;inset:0;height:100%;width:100%;margin:0}
+input{opacity:0;cursor:pointer}
+.timeline:focus-within{outline:1px solid var(--mute)}
+.time{letter-spacing:.5px;font-size:12px;margin:4px 0 12px}
+.controls{gap:19px}
+.controls button,.controls a{display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:550}
+.controls svg{height:20px;width:20px;stroke-width:1.7;stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round}
+button:hover,a:hover{color:var(--a)}
+#play{background:var(--a);color:#11131a;width:54px;height:54px;border-radius:50%}
+#play:hover{filter:brightness(1.12)}
+#play svg{fill:currentColor;stroke:none;width:25px;height:25px}
+#both[aria-pressed=true],#repeat[aria-pressed=true]{color:var(--a)}
+#download{margin-left:auto;color:var(--mute)}
+#download:hover{color:var(--a)}
+.trans{margin:38px 0 13px;gap:10px}
+h2{font-size:21px;font-weight:550;letter-spacing:-.5px}
+.hint{font-size:13px;color:var(--mute)}
+.line{display:grid;grid-template-columns:72px 1fr 1fr;width:100%;gap:20px;text-align:left;align-items:baseline;padding:16px 15px 16px 8px;border-top:1px solid var(--line);color:#c4c9d2;font-size:15px}
+.line[aria-current=true]{background:color-mix(in srgb,var(--a) 6%,var(--bg));color:var(--ink);box-shadow:inset 2px 0 var(--a)}
+.line[aria-current=true] .time{color:var(--a)}
+.line .time{margin:0 0 0 6px}
+.line:hover{background:#ffffff07}
+.line .listening{color:var(--ink);font-weight:550}
+.line[aria-current=true] .listening{color:var(--a)}
+#footnote{margin:14px 0 30px;max-width:890px}
+footer{border-top:1px solid var(--line);padding:23px 0 40px;color:var(--mute);gap:12px;font-size:13px;flex-wrap:wrap}
+footer a{text-decoration:underline;text-underline-offset:4px}
+kbd{display:inline-block;border:1px solid var(--line);border-radius:4px;padding:1px 6px}
+#error{color:var(--a)}
+@media(max-width:940px){
+.deck{grid-template-columns:35% 1fr;gap:4%}.mode{padding:10px;gap:8px}.mode span{letter-spacing:0}.controls{gap:15px}.line{grid-template-columns:50px 1fr 1fr;gap:14px}
+}
+@media(max-width:760px){
+main{width:min(91%,540px)}header{height:70px}.brand{font-size:18px;gap:7px}.logo{width:27px}header .small{font-size:10px;letter-spacing:.8px;max-width:115px;text-align:right}
+nav{margin:16px 0 20px;gap:24px}.pick{font-size:15px}
+.deck{display:block}.cover{width:30%;float:right;margin:0 0 12px 14px}
+h1{font-size:clamp(32px,7.65vw,42px);margin:10px 0}#note{font-size:14px}.versions{clear:both;margin:20px 0 12px}.mode{flex-wrap:wrap;gap:4px 8px;font-size:15px}.mode span{width:100%;padding-left:31px;margin:0}
+.controls{gap:16px}.controls button,.controls a{font-size:13px;gap:5px}#download span,footer .keys{display:none}
+.line{grid-template-columns:45px 1fr;gap:5px 12px;font-size:14px}.line span:last-child{grid-column:2}.line .time{margin-left:3px}.trans{margin-top:28px}.cap{font-size:10px}h2{font-size:18px}.trans .hint{font-size:12px}
+}
+</style>
+<main>
+<header><div class="brand"><svg class="logo" viewBox="0 0 36 32" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><path d="M3 13v6M9 7v18M15 2v28M21 10v12M27 5v22M33 14v4"/></svg>Night Service</div><span class="small">ElevenLabs Dubbing v2.5</span></header>
+<nav aria-label="Recording"><button class="pick"><span class="small">01</span> Speech</button><button class="pick"><span class="small">02</span> Song</button></nav>
+<div class="deck">
+<img class="cover" id="art" alt="">
+<section>
+<div id="kind" class="cap"></div><h1 id="title"></h1>
+<p id="note"></p>
+<div class="versions"><button class="mode"></button><button class="mode"></button></div>
+<div class="timeline"><canvas id="wave"></canvas><input aria-label="Seek" id="seek" type="range" value="0" min="0" step=".01"></div>
+<div class="row time"><b id="clock">0:00</b><span id="status" aria-live="polite"></span><span id="length"></span></div>
+<div class="controls">
+<button id="play" aria-label="Play"></button>
+<button id="restart" title="Restart" aria-label="Restart"><svg viewBox="0 0 24 24"><path d="M4 5v6h6M4.4 11a8.3 8.3 0 1 1 1.2 5.5"/></svg></button>
+<button id="both" aria-pressed="false" title="Play the original, then the dub"><svg viewBox="0 0 24 24"><path d="M3 6l7 6-7 6zM14 6l7 6-7 6z"/></svg>Play both</button>
+<button id="repeat" aria-pressed="false" title="Loop current line"><svg viewBox="0 0 24 24"><path d="m16 2 4 4-4 4M20 6H7q-4 0-4 5M8 22l-4-4 4-4m-4 4h13q4 0 4-5"/></svg>Loop line</button>
+<a id="download" title="Download selected track" aria-label="Download selected track"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span>Download</span></a>
+</div><p id="error" role="alert"></p>
+</section>
+</div>
+<div class="trans"><h2 id="words"></h2><span class="hint">Select a line to replay it</span></div>
+<div id="lines"></div>
+<p id="footnote" class="hint"></p>
+<footer><span class="keys"><kbd>A</kbd> Original &nbsp; <kbd>B</kbd> Dub &nbsp; <kbd>Space</kbd> Play / pause</span><a href="https://github.com/az9713/eleven-dubbing-v2.5-demos/blob/main/DEVELOPMENT-JOURNEY.md">How it was made ↗</a><a href="https://github.com/az9713/eleven-dubbing-v2.5-demos">GitHub ↗</a></footer>
+</main>
+<script>
+const tracks=__AUDIO__, covers=__SLEEVES__;
+const shows=[
+ {title:'The Last Train',kind:'Short story  /  English → Japanese',note:'Switch languages after the station chime. Listen for the pause before the woman delivers her punchline.',lang:['English','Japanese'],words:'Transcript',foot:'Original story narrated with Eleven v3. A synthesized chime, train rumble and rain were mixed in before dubbing. Both recordings run 16.67 seconds.',
+ lines:[[2.13,'At midnight, I missed the last train.','真夜中、終電を逃しちゃった。'],[5.18,'Across the platform, a woman in a yellow raincoat started laughing.','向かいのホームで、黄色いレインコートを着た女の人が笑い出した。'],[10.32,'“What’s so funny?” I asked.','「何がおかしいの？」って聞いたら、'],[12.46,'“You,” she said.','「あなたよ」って彼女。'],[13.97,'“You’re still running.”','「まだ走ってるじゃない」']]},
+ {title:'Walk to the Sea',kind:'City pop  /  Japanese → English',note:'Switch on the downbeat or during the chorus. Follow the guitar as the singer fits English words to the melody.',lang:['Japanese','English'],words:'Lyrics',foot:'The Japanese column shows the written lyrics. The generated singer compresses the ending and appears to omit “まで” and “二人で”. The English column follows the dub. Both full mixes run 26.04 seconds.',
+ lines:[[5.04,'終電を逃したら','If we miss the last train,'],[8.88,'海まで歩こう','let’s walk all the way to the sea.'],[13.19,'君の靴音が','The sound of your shoes clicking'],[15.84,'私のリズム','becomes my rhythm.'],[18.73,'朝が来るまで','Until morning comes,'],[20.36,'二人で歩こう','let’s keep walking.']]}
+];
+const $=id=>document.getElementById(id), all=s=>Array.from(document.querySelectorAll(s)), modes=all('.mode'), picks=all('.pick');
+const pressed=(el,v)=>el.setAttribute('aria-pressed',String(v));
+const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+let idx=location.hash==='#song'?1:0, side=0, playing=false, position=0, start=0, context, nodes=[], buffers=[], gains=[], token=0, loop=-1, chain=false, last=-2;
+const at=()=>idx*2+side, dur=()=>tracks[at()].duration, lines=()=>shows[idx].lines;
+function now(){
+ if(!playing)return position;
+ const t=Math.max(0,context.currentTime-start);
+ if(loop>=0&&t>=end(loop)){
+ const a=lines()[loop][0];return a+(t-a)%(end(loop)-a)
+ }
+ return Math.min(dur(),t)
+}
+const which=t=>lines().findLastIndex(l=>l[0]<=t);
+const end=i=>lines()[i+1]?.[0]??dur();
+for(const t of tracks){
+ const raw=atob(t.b64); delete t.b64;
+ t.bytes=Uint8Array.from(raw,c=>c.charCodeAt(0)).buffer;
+ t.url=URL.createObjectURL(new Blob([t.bytes],{type:t.file.endsWith('mp3')?'audio/mpeg':'audio/flac'}));
+}
+function stop(){
+ position=now();playing=false;token++;
+ nodes.forEach(n=>{n.stop();n.disconnect()});nodes=[];gains.forEach(g=>g.disconnect());gains=[];state()
+}
+async function run(t){
+ stop();position=t>=dur()?0:t;
+ const id=token;
+ try{
+ context??=new AudioContext({sampleRate:48000});
+ await context.resume();
+ const pair=[idx*2,idx*2+1];
+ await Promise.all(pair.map(async n=>buffers[n]??=await context.decodeAudioData(tracks[n].bytes.slice(0))));
+ if(id!==token)return;
+ const when=context.currentTime+.015;
+ start=when-position;
+ pair.forEach((n,i)=>{
+ const src=context.createBufferSource(),g=context.createGain();
+ src.buffer=buffers[n];g.gain.value=i===side ? .92 : 0;
+ if(loop>=0){src.loop=true;src.loopStart=lines()[loop][0];src.loopEnd=end(loop)}
+ src.connect(g).connect(context.destination);src.start(when,position);nodes.push(src);gains.push(g)
+ });
+ playing=true;state()
+ }catch(e){stop();$('error').textContent='Audio decoding failed. Try a current browser or download the selected track.'}
+}
+function state(){
+ $('play').innerHTML='<svg viewBox="0 0 24 24"><path d="'+(playing?'M5 4h5v16H5zm9 0h5v16h-5z':'M6 3l15 9-15 9z')+'"/></svg>';
+ $('play').setAttribute('aria-label',playing?'Pause':'Play');
+ pressed($('repeat'),loop>=0);pressed($('both'),chain);
+ $('status').textContent=chain?(side?'2 / 2 · Dub':'1 / 2 · Original'):loop>=0?'Looping line '+(loop+1):'';
+}
+function choose(i,manual=true){
+ if(manual)chain=false;
+ side=i;
+ gains.forEach((g,k)=>g.gain.setTargetAtTime(i===k ? .92 : 0,context.currentTime,.007));
+ modes.forEach((m,k)=>pressed(m,i===k));
+ $('download').href=tracks[at()].url;$('download').download=tracks[at()].file;
+ all('.line').forEach(b=>[0,1].forEach(k=>b.children[k+1].classList.toggle('listening',k===i)));
+ state();draw(now())
+}
+function show(i){
+ stop();idx=i;position=0;chain=false;loop=-1;last=-2;
+ const s=shows[i];
+ document.body.classList.toggle('song',!!i);picks.forEach((p,k)=>pressed(p,k===i));
+ $('art').src=covers[i];
+ for(const [id,key] of Object.entries({title:'title',kind:'kind',note:'note',words:'words',footnote:'foot'}))$(id).textContent=s[key];
+ modes.forEach((m,k)=>{m.innerHTML='<b>'+(k?'B':'A')+'</b>'+s.lang[k]+'<span class="small">'+(k?'Dub':'Original')+'</span>'});
+ $('lines').replaceChildren();
+ s.lines.forEach(([t,a,b],k)=>{
+ const el=document.createElement('button');el.className='line';
+ el.innerHTML='<span class="time">'+fmt(t)+'</span><span lang="'+(i?'ja':'en')+'">'+a+'</span><span lang="'+(i?'en':'ja')+'">'+b+'</span>';
+ el.onclick=()=>{chain=false;if(loop>=0)loop=k;run(t)};$('lines').append(el)
+ });
+ choose(0);$('seek').max=dur();$('length').textContent=fmt(dur());tick()
+}
+function draw(t){
+ const c=$('wave'),ctx=c.getContext('2d'),w=c.clientWidth,h=c.clientHeight,d=devicePixelRatio||1;
+ if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}
+ ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);
+ const peaks=tracks[at()].peaks,n=Math.floor(w/4),x=w*t/dur(),a=getComputedStyle(document.body).getPropertyValue('--a');
+ if(loop>=0){ctx.fillStyle=a+'24';ctx.fillRect(w*lines()[loop][0]/dur(),0,w*(end(loop)-lines()[loop][0])/dur(),h)}
+ for(let k=0;k<n;k++){
+ const ht=Math.max(3,peaks[Math.floor(k*peaks.length/n)]*(h-5)/100);
+ ctx.fillStyle=k*w/n<x?a:'#71798a';ctx.fillRect(k*w/n,(h-ht)/2,2.45,ht)
+ }
+ ctx.fillStyle=a;ctx.fillRect(Math.min(w-2,x),0,2,h)
+}
+function tick(){
+ const t=now();
+ if(playing&&t>=dur()){
+ stop();position=0;
+ if(chain&&side===0){choose(1,false);run(0)}else{chain=false;state();tick()}
+ return
+ }
+ $('seek').value=t;$('clock').textContent=fmt(t);draw(t);
+ const k=which(t);
+ if(last!==k){last=k;all('.line').forEach((el,i)=>el.setAttribute('aria-current',String(i===k)))}
+}
+function toggle(){if(playing)stop();else run(position)}
+$('play').onclick=toggle;
+$('restart').onclick=()=>{loop=-1;chain=false;run(0)};
+$('both').onclick=()=>{if(chain){chain=false;state();return}loop=-1;chain=true;choose(0,false);run(0)};
+$('repeat').onclick=()=>{chain=false;if(loop>=0){const t=now();loop=-1;if(playing)run(t);else state();return}loop=Math.max(0,which(now()));run(lines()[loop][0])};
+let resumeSeek=false;
+$('seek').onpointerdown=()=>{resumeSeek=playing;stop()};
+$('seek').oninput=e=>{const t=Number(e.target.value);loop=-1;chain=false;if(playing)run(t);else{position=t;state();tick()}};
+function finishSeek(){if(resumeSeek)run(position);resumeSeek=false}
+$('seek').onpointerup=finishSeek;$('seek').onpointercancel=finishSeek;
+modes.forEach((m,i)=>m.onclick=()=>choose(i));
+picks.forEach((p,i)=>p.onclick=()=>{if(i!==idx){location.hash=i?'song':'speech';show(i)}});
+window.onhashchange=()=>{const i=location.hash==='#song'?1:0;if(i!==idx)show(i)};
+window.onkeydown=e=>{if(e.altKey||e.ctrlKey||e.metaKey||e.repeat)return;
+if(e.code==='Space'&&(e.target.tagName!=='BUTTON'||!e.target.matches(':focus-visible'))){e.preventDefault();toggle()}
+if(['a','b'].includes(e.key.toLowerCase()))choose(e.key.toLowerCase()==='b'?1:0)};
+show(idx);window.onresize=()=>draw(now());
+(function frame(){if(playing)tick();requestAnimationFrame(frame)})();
+</script>
+</html>

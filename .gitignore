@@ -1,0 +1,9 @@
+.env
+.env.*
+private/
+__pycache__/
+*.tmp
+transcript.txt
+showcase/
+.venv/
+
